@@ -1,0 +1,42 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: GATEWAY
+
+  cloud:
+    discovery:
+      enabled: true
+
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: false
+
+      routes:
+        # ==== ROUTE VERS SERVICE-CAR ====
+        - id: service-car-route
+          uri: lb://SERVICE-CAR          # nom EXACT du service dans Eureka
+          predicates:
+            - Path=/SERVICE-CAR/**       # ce que tu tapes dans le navigateur
+          filters:
+            - StripPrefix=1              # enlève "SERVICE-CAR" avant d'appeler le service
+
+        # ==== ROUTE VERS SERVICE-CLIENT ====
+        - id: service-client-route
+          uri: lb://SERVICE-CLIENT
+          predicates:
+            - Path=/SERVICE-CLIENT/**
+          filters:
+            - StripPrefix=1
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    instance-id: "${spring.application.name}:${server.port}"
